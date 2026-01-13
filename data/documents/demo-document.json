@@ -1,0 +1,8 @@
+{
+  "path": "demo-document",
+  "content": "# Welcome to CopyPad\n\nThis is a powerful yet simple text sharing platform.\n\n## Features:\n- Auto-save as you type\n- Dark mode support\n- Download your notes\n- Share via URL\n\nTry it yourself!",
+  "version": 4,
+  "createdAt": "2026-01-12T19:52:35.243Z",
+  "updatedAt": "2026-01-12T19:53:20.112Z",
+  "lastAccessed": "2026-01-12T19:53:20.100Z"
+}

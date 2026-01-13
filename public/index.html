@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CopyPad - Instant Text Sharing</title>
+  <meta name="description" content="The simplest way to share text. No login required. Just type a URL and start writing.">
+  <meta name="keywords" content="notepad, text sharing, collaborative, notes, paste, share">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+</head>
+<body>
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <span class="theme-icon">🌙</span>
+  </button>
+  
+  <div class="landing-container">
+    <div class="landing-content">
+      <!-- Logo & Tagline -->
+      <h1 class="logo">CopyPad</h1>
+      <p class="tagline">The simplest way to share text</p>
+      
+      <!-- URL Input Form -->
+      <form class="url-form" id="urlForm">
+        <span class="url-prefix">copypad.io/</span>
+        <input 
+          type="text" 
+          class="url-input" 
+          id="pathInput"
+          placeholder="your-note-name"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          pattern="[a-zA-Z0-9\-_/]+"
+          title="Use letters, numbers, hyphens, underscores, and slashes"
+          required
+        >
+        <button type="submit" class="go-btn">Go →</button>
+      </form>
+      
+      <!-- Features -->
+      <div class="features">
+        <div class="feature">
+          <span class="feature-icon">🔓</span>
+          <span>No login required</span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">💾</span>
+          <span>Auto-saved</span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">🔗</span>
+          <span>Shareable via URL</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+  
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CopyPad - Editor</title>
+    <meta name="description" content="Edit and share your document instantly">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/style.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+</head>
+
+<body>
+    <div class="editor-container">
+        <!-- Header -->
+        <header class="editor-header">
+            <div class="header-left">
+                <a href="/" class="logo-small">CopyPad</a>
+                <div class="doc-path">
+                    <span>/</span>
+                    <span id="docPath">loading...</span>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="save-status" id="saveStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Ready</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Editor -->
+        <main class="editor-main">
+            <textarea class="editor-textarea" id="editor"
+                placeholder="Start typing... your text will be saved automatically." spellcheck="true"></textarea>
+        </main>
+
+        <!-- Footer -->
+        <footer class="editor-footer">
+            <div class="footer-actions">
+                <button class="action-btn" id="downloadBtn">
+                    <span>📥</span>
+                    <span>Download</span>
+                </button>
+                <button class="action-btn" id="copyUrlBtn">
+                    <span>🔗</span>
+                    <span>Copy URL</span>
+                </button>
+            </div>
+
+            <div class="footer-stats">
+                <div class="stat">
+                    <span id="charCount">0</span> characters
+                </div>
+                <div class="stat">
+                    <span id="wordCount">0</span> words
+                </div>
+                <div class="stat" id="lastModified" style="display: none;">
+                    Last saved: <span id="lastSavedTime">-</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Socket.io for real-time sync -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/editor.js"></script>
+</body>
+
+</html>
