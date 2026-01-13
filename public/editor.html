@@ -14,6 +14,9 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
 
+    <!-- Prism.js for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+
     <!-- Styles -->
     <link rel="stylesheet" href="/css/style.css">
 
@@ -23,7 +26,7 @@
 </head>
 
 <body>
-    <div class="editor-container">
+    <div class="editor-container" id="editorContainer">
         <!-- Header -->
         <header class="editor-header">
             <div class="header-left">
@@ -32,6 +35,7 @@
                     <span>/</span>
                     <span id="docPath">loading...</span>
                 </div>
+                <span class="badge" id="protectedBadge" style="display: none;">🔒 Protected</span>
             </div>
 
             <div class="header-right">
@@ -45,44 +49,260 @@
             </div>
         </header>
 
-        <!-- Main Editor -->
-        <main class="editor-main">
-            <textarea class="editor-textarea" id="editor"
-                placeholder="Start typing... your text will be saved automatically." spellcheck="true"></textarea>
+        <!-- Toolbar -->
+        <div class="editor-toolbar">
+            <div class="toolbar-group">
+                <button class="toolbar-btn active" id="modeEdit" title="Edit Mode (Ctrl+E)">
+                    <span>✏️</span> Edit
+                </button>
+                <button class="toolbar-btn" id="modePreview" title="Preview Mode (Ctrl+P)">
+                    <span>👁️</span> Preview
+                </button>
+                <button class="toolbar-btn" id="modeSplit" title="Split View (Ctrl+\\)">
+                    <span>◨</span> Split
+                </button>
+            </div>
+
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+                <button class="toolbar-btn" id="toggleLineNumbers" title="Toggle Line Numbers">
+                    <span>123</span>
+                </button>
+                <button class="toolbar-btn" id="toggleFullscreen" title="Fullscreen (F11)">
+                    <span>⛶</span>
+                </button>
+                <button class="toolbar-btn" id="findReplaceBtn" title="Find & Replace (Ctrl+F)">
+                    <span>🔍</span>
+                </button>
+            </div>
+
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+                <button class="toolbar-btn" id="versionHistoryBtn" title="Version History (Ctrl+H)">
+                    <span>📜</span> History
+                </button>
+                <button class="toolbar-btn" id="passwordBtn" title="Password Protection">
+                    <span>🔐</span>
+                </button>
+                <button class="toolbar-btn" id="qrCodeBtn" title="QR Code">
+                    <span>📱</span>
+                </button>
+            </div>
+
+            <div class="toolbar-group toolbar-right">
+                <select class="toolbar-select" id="themeSelect" title="Editor Theme">
+                    <option value="default">Default</option>
+                    <option value="ocean">Ocean</option>
+                    <option value="forest">Forest</option>
+                    <option value="sunset">Sunset</option>
+                    <option value="midnight">Midnight</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Find & Replace Bar -->
+        <div class="find-replace-bar" id="findReplaceBar" style="display: none;">
+            <div class="find-group">
+                <input type="text" id="findInput" placeholder="Find..." class="find-input">
+                <span id="findCount">0/0</span>
+                <button class="find-btn" id="findPrev" title="Previous">▲</button>
+                <button class="find-btn" id="findNext" title="Next">▼</button>
+            </div>
+            <div class="find-group">
+                <input type="text" id="replaceInput" placeholder="Replace..." class="find-input">
+                <button class="find-btn" id="replaceOne">Replace</button>
+                <button class="find-btn" id="replaceAll">All</button>
+            </div>
+            <button class="find-close" id="findClose">✕</button>
+        </div>
+
+        <!-- Main Editor Area -->
+        <main class="editor-main" id="editorMain">
+            <!-- Line Numbers (optional) -->
+            <div class="line-numbers" id="lineNumbers" style="display: none;"></div>
+
+            <!-- Editor Textarea -->
+            <textarea class="editor-textarea" id="editor" placeholder="Start typing... your text will be saved automatically.
+
+Markdown is supported:
+# Heading 1
+## Heading 2
+**bold** and *italic*
+- bullet list
+1. numbered list
+`code` and ```code blocks```
+
+Press Ctrl+P to preview!" spellcheck="true"></textarea>
+
+            <!-- Markdown Preview -->
+            <div class="markdown-preview" id="markdownPreview" style="display: none;"></div>
         </main>
 
         <!-- Footer -->
         <footer class="editor-footer">
             <div class="footer-actions">
-                <button class="action-btn" id="downloadBtn">
+                <button class="action-btn" id="downloadBtn" title="Ctrl+D">
                     <span>📥</span>
                     <span>Download</span>
                 </button>
-                <button class="action-btn" id="copyUrlBtn">
+                <button class="action-btn" id="exportHtmlBtn">
+                    <span>🌐</span>
+                    <span>HTML</span>
+                </button>
+                <button class="action-btn" id="exportPdfBtn">
+                    <span>📄</span>
+                    <span>PDF</span>
+                </button>
+                <button class="action-btn" id="copyUrlBtn" title="Ctrl+L">
                     <span>🔗</span>
                     <span>Copy URL</span>
+                </button>
+                <button class="action-btn" id="readOnlyBtn">
+                    <span>👁️</span>
+                    <span>Read-only Link</span>
                 </button>
             </div>
 
             <div class="footer-stats">
                 <div class="stat">
-                    <span id="charCount">0</span> characters
+                    <span id="charCount">0</span> chars
                 </div>
                 <div class="stat">
                     <span id="wordCount">0</span> words
                 </div>
+                <div class="stat">
+                    <span id="lineCount">0</span> lines
+                </div>
                 <div class="stat" id="lastModified" style="display: none;">
-                    Last saved: <span id="lastSavedTime">-</span>
+                    Saved: <span id="lastSavedTime">-</span>
                 </div>
             </div>
         </footer>
     </div>
 
+    <!-- Password Modal -->
+    <div class="modal-overlay" id="passwordModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>🔐 Password Protection</h3>
+                <button class="modal-close" id="passwordModalClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="passwordModalText">Set a password to protect this document:</p>
+                <input type="password" id="passwordInput" class="modal-input" placeholder="Enter password...">
+                <label class="checkbox-label" id="removePasswordLabel">
+                    <input type="checkbox" id="removePassword"> Remove password protection
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="passwordCancel">Cancel</button>
+                <button class="btn btn-primary" id="passwordSave">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Unlock Modal -->
+    <div class="modal-overlay" id="unlockModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>🔒 Document Protected</h3>
+            </div>
+            <div class="modal-body">
+                <p>This document is password protected. Enter the password to unlock:</p>
+                <input type="password" id="unlockInput" class="modal-input" placeholder="Enter password...">
+                <p class="error-text" id="unlockError" style="display: none;">Incorrect password</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="unlockBtn">Unlock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Version History Modal -->
+    <div class="modal-overlay" id="historyModal" style="display: none;">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3>📜 Version History</h3>
+                <button class="modal-close" id="historyModalClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="version-list" id="versionList">
+                    <p class="loading">Loading versions...</p>
+                </div>
+                <div class="version-preview" id="versionPreview">
+                    <p class="placeholder">Select a version to preview</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="historyCancel">Cancel</button>
+                <button class="btn btn-primary" id="historyRestore" disabled>Restore Version</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="modal-overlay" id="qrModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>📱 QR Code</h3>
+                <button class="modal-close" id="qrModalClose">✕</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <canvas id="qrCanvas"></canvas>
+                <p class="qr-url" id="qrUrl"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="qrDownload">Download QR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Documents Panel -->
+    <div class="recent-panel" id="recentPanel" style="display: none;">
+        <div class="recent-header">
+            <h4>📁 Recent Documents</h4>
+            <button class="recent-close" id="recentClose">✕</button>
+        </div>
+        <div class="recent-list" id="recentList"></div>
+    </div>
+
     <!-- Toast Notification -->
     <div class="toast" id="toast"></div>
 
-    <!-- Socket.io for real-time sync -->
+    <!-- Keyboard Shortcuts Help -->
+    <div class="shortcuts-help" id="shortcutsHelp" style="display: none;">
+        <div class="shortcuts-content">
+            <h4>⌨️ Keyboard Shortcuts</h4>
+            <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>S</kbd> Save</div>
+            <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>D</kbd> Download</div>
+            <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>E</kbd> Edit mode</div>
+            <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>P</kbd> Preview</div>
+            <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>\</kbd> Split view</div>
+            <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>F</kbd> Find</div>
+            <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>H</kbd> History</div>
+            <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>L</kbd> Copy URL</div>
+            <div class="shortcut"><kbd>F11</kbd> Fullscreen</div>
+            <div class="shortcut"><kbd>Esc</kbd> Close/Exit</div>
+            <p class="shortcuts-hint">Press <kbd>?</kbd> to toggle</p>
+        </div>
+    </div>
+
+    <!-- Libraries -->
     <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- App Scripts -->
     <script src="/js/app.js"></script>
     <script src="/js/editor.js"></script>
 </body>

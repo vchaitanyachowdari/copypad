@@ -1,0 +1,11 @@
+{
+  "path": "demo-v2",
+  "content": "# CopyPad v2.0 DemoThis is **bold** and *italic* text.\n\n## Code Example\n```javascript\nfunction hello() {\n  console.log('Hello World!');\n}\n```\n\n- Feature 1: Markdown preview\n- Feature 2: Syntax highlighting\n- Feature 3: Version history\n",
+  "version": 2,
+  "createdAt": "2026-01-13T03:20:31.273Z",
+  "updatedAt": "2026-01-13T03:20:57.141Z",
+  "lastAccessed": "2026-01-13T03:20:57.137Z",
+  "passwordHash": null,
+  "readOnlyToken": null,
+  "versions": []
+}
